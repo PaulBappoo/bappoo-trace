@@ -1,0 +1,138 @@
+{
+  "operationId": "INV-2024-001234",
+  "operationType": "invoice_three_way_match",
+  "timestamp": "2024-11-21T14:30:00Z",
+  "phases": [
+    {
+      "name": "VALIDATION",
+      "description": "Initial validation and data quality checks",
+      "steps": [
+        {
+          "id": "validate_invoice_format",
+          "title": "Validate Invoice Format",
+          "description": "Check invoice structure and required fields",
+          "status": "COMPLETED",
+          "input": {
+            "invoiceId": "INV-2024-001234",
+            "supplierCode": "SUPP-5678",
+            "totalAmount": 15000.00
+          },
+          "output": {
+            "valid": true,
+            "fieldsChecked": ["invoiceNumber", "supplierCode", "date", "total"],
+            "missingFields": []
+          },
+          "startedAt": "2024-11-21T14:30:00Z",
+          "completedAt": "2024-11-21T14:30:01Z",
+          "durationMs": 1000
+        },
+        {
+          "id": "locate_supplier",
+          "title": "Locate Supplier",
+          "description": "Find supplier master data in ERP",
+          "status": "COMPLETED",
+          "input": {
+            "supplierCode": "SUPP-5678",
+            "searchFields": ["code", "name", "taxId"]
+          },
+          "output": {
+            "supplierId": "12345",
+            "supplierName": "Acme Corporation",
+            "active": true,
+            "paymentTerms": "NET30"
+          },
+          "startedAt": "2024-11-21T14:30:01Z",
+          "completedAt": "2024-11-21T14:30:02Z",
+          "durationMs": 1000
+        }
+      ]
+    },
+    {
+      "name": "MATCHING",
+      "description": "Match invoice against purchase orders and goods receipts",
+      "steps": [
+        {
+          "id": "match_purchase_orders",
+          "title": "Match Purchase Order(s)",
+          "description": "Find relevant POs for this invoice",
+          "status": "COMPLETED",
+          "input": {
+            "invoiceNumber": "INV-2024-001234",
+            "supplierCode": "SUPP-5678",
+            "poReferences": ["PO-9876", "PO-9877"]
+          },
+          "output": {
+            "matchedPOs": ["PO-9876"],
+            "totalPOValue": 15000.00,
+            "poStatus": "PARTIALLY_RECEIVED"
+          },
+          "startedAt": "2024-11-21T14:30:02Z",
+          "completedAt": "2024-11-21T14:30:04Z",
+          "durationMs": 2000
+        },
+        {
+          "id": "match_line_items",
+          "title": "Match Line Items",
+          "description": "Compare invoice lines with PO lines",
+          "status": "FAILED",
+          "input": {
+            "invoiceLines": 4,
+            "poLines": 3,
+            "matchingCriteria": ["itemCode", "quantity", "price"]
+          },
+          "output": {
+            "matched": 3,
+            "unmatched": ["line-4"],
+            "error": "Line 4: Item XYZ-999 not found in PO",
+            "details": {
+              "line-1": { "matched": true, "variance": 0 },
+              "line-2": { "matched": true, "variance": 0 },
+              "line-3": { "matched": true, "variance": 0 },
+              "line-4": { "matched": false, "reason": "Item not in PO" }
+            }
+          },
+          "startedAt": "2024-11-21T14:30:04Z",
+          "completedAt": "2024-11-21T14:30:06Z",
+          "durationMs": 2000
+        },
+        {
+          "id": "apply_tolerance_rules",
+          "title": "Apply Tolerance Rules",
+          "description": "Check if variances are within acceptable limits",
+          "status": "SKIPPED",
+          "input": {
+            "tolerancePercent": 5,
+            "variances": []
+          },
+          "output": {
+            "reason": "Skipped due to line matching failure"
+          }
+        }
+      ]
+    },
+    {
+      "name": "POSTING",
+      "description": "Post or park the invoice in the financial system",
+      "steps": [
+        {
+          "id": "post_or_park_invoice",
+          "title": "Post or Park Invoice",
+          "description": "Create accounting document",
+          "status": "NOT_STARTED",
+          "input": {},
+          "output": {}
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "totalSteps": 6,
+    "completed": 3,
+    "failed": 1,
+    "skipped": 1,
+    "notStarted": 1,
+    "overallStatus": "FAILED",
+    "blockedBy": "match_line_items",
+    "totalDurationMs": 6000
+  }
+}
