@@ -2,7 +2,7 @@
 
 **Intent-vs-Execution Diagnostics for Vibe-Coded and Complex Business Logic Systems**
 
-*Invented by Paul Bappoo*
+*by Paul Bappoo*
 
 ---
 
